@@ -1,0 +1,16 @@
+{
+"translationId": "lsg",
+"name": "Louis Segond 1910",
+"language": "fr",
+"license": "public-domain",
+"books": [
+{
+"id": "gen",
+"name": "Genèse",
+"abbreviation": "Gn",
+"testament": "old",
+"chapterCount": 50,
+"order": 1
+}
+]
+}
