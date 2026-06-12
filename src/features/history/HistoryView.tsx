@@ -2,9 +2,13 @@ import { db } from '@/services/storage/db';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { useReaderStore } from '@/hooks/useReaderStore';
+import { useNavigate } from 'react-router-dom';
 
 export const HistoryView = () => {
   const history = useLiveQuery(() => db.history.orderBy('viewedAt').reverse().limit(50).toArray()) || [];
+  const navigate = useNavigate();
+  const { setBook, setChapter } = useReaderStore();
 
   const handleClearHistory = async () => {
     if (window.confirm('Effacer tout l\'historique ?')) {
@@ -30,7 +34,15 @@ export const HistoryView = () => {
       ) : (
         <div className="space-y-2">
           {history.map(item => (
-            <div key={item.id} className="p-3 border-b border-[var(--border)] flex justify-between items-center hover:bg-[var(--bg-secondary)] cursor-pointer">
+            <div
+              key={item.id}
+              className="p-3 border-b border-[var(--border)] flex justify-between items-center hover:bg-[var(--bg-secondary)] cursor-pointer"
+              onClick={() => {
+                setBook(item.reference.bookId);
+                setChapter(item.reference.chapter);
+                navigate('/reader');
+              }}
+            >
               <div className="font-medium text-[var(--text-primary)]">
                 {item.reference.bookId.toUpperCase()} {item.reference.chapter}
               </div>

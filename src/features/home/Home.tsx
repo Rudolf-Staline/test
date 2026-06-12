@@ -32,7 +32,7 @@ export const Home = () => {
             ref: "Psaumes 119:105"
           });
         }
-      } catch (e) {
+      } catch {
         setVerseOfTheDay({
           text: "Ta parole est une lampe à mes pieds, Et une lumière sur mon sentier.",
           ref: "Psaumes 119:105"

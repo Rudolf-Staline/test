@@ -75,11 +75,13 @@ export const Reader = () => {
   const currentChapterData = content?.chapters.find(c => c.number === currentChapter);
 
   const toggleVerseSelection = (verseNumber: number) => {
-    setSelectedVerses(prev =>
-      prev.includes(verseNumber)
+    setSelectedVerses(prev => {
+      const newSelection = prev.includes(verseNumber)
         ? prev.filter(v => v !== verseNumber)
-        : [...prev, verseNumber]
-    );
+        : [...prev, verseNumber];
+      setShowOptions(newSelection.length > 0);
+      return newSelection;
+    });
   };
 
   const getSelectedText = () => {
@@ -156,13 +158,6 @@ export const Reader = () => {
     setSelectedVerses([]);
   };
 
-  useEffect(() => {
-    if (selectedVerses.length > 0) {
-      setShowOptions(true);
-    } else {
-      setShowOptions(false);
-    }
-  }, [selectedVerses]);
 
   // Max chapters is now dynamic based on index
   const currentBookIndex = index?.books.find(b => b.id === currentBook);

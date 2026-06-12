@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 interface ReaderState {
   currentTranslation: string;
@@ -10,23 +11,28 @@ interface ReaderState {
   navigateChapter: (direction: 'prev' | 'next') => void;
 }
 
-export const useReaderStore = create<ReaderState>((set, get) => ({
-  currentTranslation: 'lsg',
-  currentBook: 'gen',
-  currentChapter: 1,
+export const useReaderStore = create<ReaderState>()(
+  persist(
+    (set, get) => ({
+      currentTranslation: 'lsg',
+      currentBook: 'gen',
+      currentChapter: 1,
 
-  setTranslation: (translationId) => set({ currentTranslation: translationId }),
-  setBook: (bookId) => set({ currentBook: bookId, currentChapter: 1 }), // Reset to chapter 1 on book change
-  setChapter: (chapterNumber) => set({ currentChapter: chapterNumber }),
+      setTranslation: (translationId) => set({ currentTranslation: translationId }),
+      setBook: (bookId) => set({ currentBook: bookId, currentChapter: 1 }), // Reset to chapter 1 on book change
+      setChapter: (chapterNumber) => set({ currentChapter: chapterNumber }),
 
-  navigateChapter: (direction) => {
-    const { currentChapter } = get();
-    // A full implementation would check max chapters for the current book.
-    // Assuming simple logic for now. Max chapter logic should be injected or handled by a service.
-    if (direction === 'next') {
-      set({ currentChapter: currentChapter + 1 });
-    } else if (direction === 'prev' && currentChapter > 1) {
-      set({ currentChapter: currentChapter - 1 });
+      navigateChapter: (direction) => {
+        const { currentChapter } = get();
+        if (direction === 'next') {
+          set({ currentChapter: currentChapter + 1 });
+        } else if (direction === 'prev' && currentChapter > 1) {
+          set({ currentChapter: currentChapter - 1 });
+        }
+      }
+    }),
+    {
+      name: 'reader-storage',
     }
-  }
-}));
+  )
+);

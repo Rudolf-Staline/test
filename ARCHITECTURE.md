@@ -30,10 +30,10 @@ src/
 ## Gestion d'état
 
 L'état est divisé en deux catégories :
-1. **État persistant de l'utilisateur :** Géré par IndexedDB (via Dexie). Les composants utilisent `useLiveQuery` pour observer les changements en temps réel. (Notes, Favoris, Historique).
-2. **État de l'application (UI) :** Géré par Zustand. (Thème courant, livre courant, chapitre courant).
+1. **État persistant de l'utilisateur et cache :** Géré par IndexedDB (via Dexie). Les composants utilisent `useLiveQuery` pour observer les changements en temps réel. Dexie gère les Notes, Favoris, Historique, Paramètres, et le cache des livres téléchargés (`bibleCache`).
+2. **État de l'application (UI) :** Géré par Zustand (`useReaderStore` persistant la position de lecture, `useSettingsStore` synchronisant avec Dexie).
 
 ## Base de données locale (Dexie)
 
-Le schéma est défini dans `src/services/storage/db.ts`.
-Nous utilisons des index pour optimiser les requêtes, par exemple `id, reference.bookId, createdAt` pour filtrer les notes par livre rapidement.
+Le schéma est défini dans `src/services/storage/db.ts` (AppDatabase version 2).
+Nous utilisons des index pour optimiser les requêtes, par exemple `id, reference.bookId, createdAt` pour filtrer les notes par livre rapidement, et `bibleCache` permet de lire la Bible sans refaire de requêtes réseaux inutiles (Offline-First).

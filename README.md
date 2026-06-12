@@ -57,8 +57,8 @@ Des documents complémentaires détaillent :
 ## Limites connues et feuille de route
 
 -   **Données Bibliques :** Actuellement, seule une partie de la Genèse est fournie pour démonstration. Il est nécessaire de télécharger et de formater une Bible complète (voir `DATA_FORMAT.md`).
--   **Recherche :** La recherche s'effectue pour le moment sur le livre courant ou ceux mis en cache. Une future version inclura un index de recherche complet précompilé.
--   **Synchronisation :** L'architecture des données (horodatages, statuts de synchro) est en place, mais le backend n'est pas encore branché.
+-   **Recherche Performante :** La recherche actuelle parcourt séquentiellement les fichiers JSON. Pour une Bible complète, une future version inclura un index de recherche complet précompilé.
+-   **Synchronisation :** L'architecture des données (horodatages, statuts de synchro) est en place, mais le backend (ex: Supabase/Firebase) n'est pas encore branché. Les données restent strictement locales (import/export manuel disponible).
 
 ## Comment ajouter une Bible complète
 

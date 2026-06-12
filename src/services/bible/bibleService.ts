@@ -1,12 +1,14 @@
 import type { Translation, BookContent } from '@/types';
+import { db } from '../storage/db';
 
 class BibleService {
-  private cache: Map<string, any> = new Map();
-
   async getTranslationIndex(translationId: string): Promise<Translation | null> {
     const cacheKey = `index_${translationId}`;
-    if (this.cache.has(cacheKey)) {
-      return this.cache.get(cacheKey);
+    try {
+      const cached = await db.bibleCache.get(cacheKey);
+      if (cached) return cached.data as Translation;
+    } catch {
+      // Ignore cache read errors
     }
 
     try {
@@ -14,18 +16,27 @@ class BibleService {
       if (!response.ok) throw new Error('Translation not found');
 
       const data: Translation = await response.json();
-      this.cache.set(cacheKey, data);
+
+      try {
+        await db.bibleCache.put({ id: cacheKey, data });
+      } catch {
+        // Ignore cache write errors
+      }
+
       return data;
-    } catch (e) {
-      console.error(`Error loading index for ${translationId}`, e);
+    } catch {
+      console.error(`Error loading index for ${translationId}`);
       return null;
     }
   }
 
   async getBookContent(translationId: string, bookId: string): Promise<BookContent | null> {
     const cacheKey = `book_${translationId}_${bookId}`;
-    if (this.cache.has(cacheKey)) {
-      return this.cache.get(cacheKey);
+    try {
+      const cached = await db.bibleCache.get(cacheKey);
+      if (cached) return cached.data as BookContent;
+    } catch {
+       // Ignore
     }
 
     try {
@@ -33,10 +44,16 @@ class BibleService {
       if (!response.ok) throw new Error('Book not found');
 
       const data: BookContent = await response.json();
-      this.cache.set(cacheKey, data);
+
+      try {
+        await db.bibleCache.put({ id: cacheKey, data });
+      } catch {
+         // Ignore
+      }
+
       return data;
-    } catch (e) {
-      console.error(`Error loading book ${bookId} for ${translationId}`, e);
+    } catch {
+      console.error(`Error loading book ${bookId} for ${translationId}`);
       return null;
     }
   }
